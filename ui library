@@ -1,0 +1,1222 @@
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local icons = {
+    ["lucide-home"] = "rbxassetid://10734947679",
+    ["lucide-user"] = "rbxassetid://10734947939",
+    ["lucide-settings"] = "rbxassetid://10734947797",
+    ["lucide-star"] = "rbxassetid://10734947868",
+    ["lucide-bell"] = "rbxassetid://10734947230",
+    ["lucide-search"] = "rbxassetid://10734947732",
+    ["lucide-plus"] = "rbxassetid://10734947610",
+    ["lucide-trash"] = "rbxassetid://10734947899",
+    ["lucide-edit"] = "rbxassetid://10734947452",
+    ["lucide-lock"] = "rbxassetid://10734947553",
+    ["lucide-unlock"] = "rbxassetid://10734947928",
+    ["lucide-eye"] = "rbxassetid://10734947475",
+    ["lucide-eye-off"] = "rbxassetid://10734947494",
+    ["lucide-download"] = "rbxassetid://10734947433",
+    ["lucide-upload"] = "rbxassetid://10734947949",
+    ["lucide-play"] = "rbxassetid://10734947631",
+    ["lucide-pause"] = "rbxassetid://10734947594",
+    ["lucide-stop"] = "rbxassetid://10734947879",
+    ["lucide-skip"] = "rbxassetid://10734947817",
+    ["lucide-chevron-right"] = "rbxassetid://10734947352",
+    ["lucide-chevron-down"] = "rbxassetid://10734947333",
+    ["lucide-menu"] = "rbxassetid://10734947574",
+    ["lucide-x"] = "rbxassetid://10734947968",
+    ["lucide-check"] = "rbxassetid://10734947315",
+    ["lucide-alert"] = "rbxassetid://10734947211",
+    ["lucide-info"] = "rbxassetid://10734947515",
+    ["lucide-bird"] = "rbxassetid://10734947249",
+    ["lucide-github"] = "rbxassetid://10734947413",
+    ["lucide-door-open"] = "rbxassetid://10734947472"
+}
+
+-- Safe image assignment function
+local function safeSetImage(imageLabel, imageId)
+    local success, result = pcall(function()
+        imageLabel.Image = imageId
+    end)
+    if not success then
+        warn("Failed to set image: " .. tostring(imageId))
+        -- Set a fallback image or leave it blank
+        imageLabel.Image = ""
+    end
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "WindStyleUI"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "OpenButton"
+OpenButton.Size = UDim2.new(0, 60, 0, 60)
+OpenButton.Position = UDim2.new(0, 15, 0.5, -30)
+OpenButton.AnchorPoint = Vector2.new(0, 0.5)
+OpenButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+OpenButton.Text = ""
+OpenButton.Parent = ScreenGui
+
+local OpenButtonImage = Instance.new("ImageLabel")
+OpenButtonImage.Name = "OpenButtonImage"
+OpenButtonImage.Size = UDim2.new(0.8, 0, 0.8, 0)
+OpenButtonImage.Position = UDim2.new(0.1, 0, 0.1, 0)
+OpenButtonImage.BackgroundTransparency = 1
+safeSetImage(OpenButtonImage, "rbxassetid://102630019417224")
+OpenButtonImage.ScaleType = Enum.ScaleType.Fit
+OpenButtonImage.Parent = OpenButton
+
+local UICornerImage = Instance.new("UICorner")
+UICornerImage.CornerRadius = UDim.new(0, 8)
+UICornerImage.Parent = OpenButtonImage
+
+local UICornerOpen = Instance.new("UICorner")
+UICornerOpen.CornerRadius = UDim.new(0, 8)
+UICornerOpen.Parent = OpenButton
+
+local AnimatedStroke = Instance.new("UIStroke")
+AnimatedStroke.Color = Color3.fromRGB(255, 0, 0)
+AnimatedStroke.Thickness = 3
+AnimatedStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+AnimatedStroke.Parent = OpenButton
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 600, 0, 400)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BackgroundTransparency = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+local UICornerMain = Instance.new("UICorner")
+UICornerMain.CornerRadius = UDim.new(0, 12)
+UICornerMain.Parent = MainFrame
+
+local MainFrameShadow = Instance.new("ImageLabel")
+MainFrameShadow.Name = "MainFrameShadow"
+MainFrameShadow.Size = UDim2.new(1, 20, 1, 20)
+MainFrameShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrameShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrameShadow.BackgroundTransparency = 1
+safeSetImage(MainFrameShadow, "rbxassetid://5554236805")
+MainFrameShadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+MainFrameShadow.ImageTransparency = 0.5
+MainFrameShadow.ScaleType = Enum.ScaleType.Slice
+MainFrameShadow.SliceCenter = Rect.new(23, 23, 277, 277)
+MainFrameShadow.ZIndex = -1
+MainFrameShadow.Parent = MainFrame
+
+local Header = Instance.new("Frame")
+Header.Name = "Header"
+Header.Size = UDim2.new(1, 0, 0, 60)
+Header.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Header.BackgroundTransparency = 0
+Header.Parent = MainFrame
+
+local UICornerHeader = Instance.new("UICorner")
+UICornerHeader.CornerRadius = UDim.new(0, 12)
+UICornerHeader.Parent = Header
+
+local TitleContainer = Instance.new("Frame")
+TitleContainer.Name = "TitleContainer"
+TitleContainer.Size = UDim2.new(0.6, 0, 1, 0)
+TitleContainer.Position = UDim2.new(0, 15, 0, 0)
+TitleContainer.BackgroundTransparency = 1
+TitleContainer.Parent = Header
+
+local WindowIcon = Instance.new("ImageLabel")
+WindowIcon.Name = "WindowIcon"
+WindowIcon.Size = UDim2.new(0, 30, 0, 30)
+WindowIcon.Position = UDim2.new(0, 0, 0.5, -15)
+WindowIcon.AnchorPoint = Vector2.new(0, 0.5)
+WindowIcon.BackgroundTransparency = 1
+safeSetImage(WindowIcon, icons["lucide-door-open"])
+WindowIcon.Parent = TitleContainer
+
+local WindowTitle = Instance.new("TextLabel")
+WindowTitle.Name = "WindowTitle"
+WindowTitle.Size = UDim2.new(1, -40, 0, 30)
+WindowTitle.Position = UDim2.new(0, 40, 0, 5)
+WindowTitle.BackgroundTransparency = 1
+WindowTitle.Text = "WindUI"
+WindowTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+WindowTitle.TextSize = 20
+WindowTitle.TextXAlignment = Enum.TextXAlignment.Left
+WindowTitle.Font = Enum.Font.SourceSansBold
+WindowTitle.Parent = TitleContainer
+
+local WindowAuthor = Instance.new("TextLabel")
+WindowAuthor.Name = "WindowAuthor"
+WindowAuthor.Size = UDim2.new(1, -40, 0, 20)
+WindowAuthor.Position = UDim2.new(0, 40, 0, 35)
+WindowAuthor.BackgroundTransparency = 1
+WindowAuthor.Text = "by Developer"
+WindowAuthor.TextColor3 = Color3.fromRGB(200, 200, 200)
+WindowAuthor.TextSize = 14
+WindowAuthor.TextXAlignment = Enum.TextXAlignment.Left
+WindowAuthor.Font = Enum.Font.SourceSans
+WindowAuthor.Parent = TitleContainer
+
+local ResizeButton = Instance.new("TextButton")
+ResizeButton.Name = "ResizeButton"
+ResizeButton.Size = UDim2.new(0, 30, 0, 30)
+ResizeButton.Position = UDim2.new(1, -40, 0, 15)
+ResizeButton.AnchorPoint = Vector2.new(0, 0)
+ResizeButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ResizeButton.Text = ""
+ResizeButton.Parent = Header
+
+local ResizeIcon = Instance.new("ImageLabel")
+ResizeIcon.Name = "ResizeIcon"
+ResizeIcon.Size = UDim2.new(0.7, 0, 0.7, 0)
+ResizeIcon.Position = UDim2.new(0.15, 0, 0.15, 0)
+ResizeIcon.BackgroundTransparency = 1
+safeSetImage(ResizeIcon, icons["lucide-plus"])
+ResizeIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+ResizeIcon.Parent = ResizeButton
+
+local UICornerResize = Instance.new("UICorner")
+UICornerResize.CornerRadius = UDim.new(0, 6)
+UICornerResize.Parent = ResizeButton
+
+local ResizeButtonShadow = Instance.new("ImageLabel")
+ResizeButtonShadow.Name = "ResizeButtonShadow"
+ResizeButtonShadow.Size = UDim2.new(1, 6, 1, 6)
+ResizeButtonShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+ResizeButtonShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+ResizeButtonShadow.BackgroundTransparency = 1
+safeSetImage(ResizeButtonShadow, "rbxassetid://5554236805")
+ResizeButtonShadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+ResizeButtonShadow.ImageTransparency = 0.5
+ResizeButtonShadow.ScaleType = Enum.ScaleType.Slice
+ResizeButtonShadow.SliceCenter = Rect.new(23, 23, 277, 277)
+ResizeButtonShadow.ZIndex = -1
+ResizeButtonShadow.Parent = ResizeButton
+
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0, 150, 1, -60)
+Sidebar.Position = UDim2.new(0, 0, 0, 60)
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Sidebar.BackgroundTransparency = 0
+Sidebar.ScrollBarThickness = 4
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Sidebar.Parent = MainFrame
+
+local UICornerSidebar = Instance.new("UICorner")
+UICornerSidebar.CornerRadius = UDim.new(0, 12)
+UICornerSidebar.Parent = Sidebar
+
+local SidebarLayout = Instance.new("UIListLayout")
+SidebarLayout.Padding = UDim.new(0, 5)
+SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SidebarLayout.Parent = Sidebar
+
+local ContentFrame = Instance.new("ScrollingFrame")
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Size = UDim2.new(1, -150, 1, -60)
+ContentFrame.Position = UDim2.new(0, 150, 0, 60)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.ScrollBarThickness = 4
+ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ContentFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ContentFrame.Parent = MainFrame
+
+local WindUI = {}
+
+function WindUI:CreateWindow(config)
+    local window = {
+        Tabs = {},
+        CurrentTab = nil,
+        Config = config,
+        Folder = config.Folder or "WindUI",
+        IsExpanded = false,
+        Notifications = {}
+    }
+    
+    WindowTitle.Text = config.Title or "WindUI"
+    WindowAuthor.Text = "by " .. (config.Author or "Developer")
+    
+    if config.Icon then
+        if icons[config.Icon] then
+            safeSetImage(WindowIcon, icons[config.Icon])
+        else
+            safeSetImage(WindowIcon, config.Icon)
+        end
+    end
+    
+    ResizeButton.MouseButton1Click:Connect(function()
+        window.IsExpanded = not window.IsExpanded
+        if window.IsExpanded then
+            MainFrame.Size = UDim2.new(0, 800, 0, 500)
+            safeSetImage(ResizeIcon, icons["lucide-minus"])
+        else
+            MainFrame.Size = UDim2.new(0, 600, 0, 400)
+            safeSetImage(ResizeIcon, icons["lucide-plus"])
+        end
+    end)
+    
+    function window:Tab(config)
+        local tab = {
+            Title = config.Title,
+            Icon = config.Icon,
+            Locked = config.Locked or false,
+            Sections = {}
+        }
+        
+        local tabButton = Instance.new("TextButton")
+        tabButton.Name = config.Title .. "Tab"
+        tabButton.Size = UDim2.new(0.9, 0, 0, 40)
+        tabButton.Position = UDim2.new(0.5, 0, 0, 0)
+        tabButton.AnchorPoint = Vector2.new(0.5, 0)
+        tabButton.BackgroundTransparency = 1
+        tabButton.Text = ""
+        tabButton.LayoutOrder = #window.Tabs + 1
+        tabButton.Parent = Sidebar
+        
+        local tabContent = Instance.new("ScrollingFrame")
+        tabContent.Name = config.Title .. "Content"
+        tabContent.Size = UDim2.new(1, 0, 1, 0)
+        tabContent.BackgroundTransparency = 1
+        tabContent.ScrollBarThickness = 4
+        tabContent.CanvasSize = UDim2.new(0, 0, 0, 0)
+        tabContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        tabContent.Visible = false
+        tabContent.Parent = ContentFrame
+        
+        local tabContentLayout = Instance.new("UIListLayout")
+        tabContentLayout.Padding = UDim.new(0, 10)
+        tabContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        tabContentLayout.Parent = tabContent
+        
+        local tabInner = Instance.new("Frame")
+        tabInner.Name = "TabInner"
+        tabInner.Size = UDim2.new(1, 0, 1, 0)
+        tabInner.BackgroundTransparency = 1
+        tabInner.Parent = tabButton
+        
+        local tabIcon = Instance.new("ImageLabel")
+        tabIcon.Name = "TabIcon"
+        tabIcon.Size = UDim2.new(0, 20, 0, 20)
+        tabIcon.Position = UDim2.new(0, 10, 0.5, -10)
+        tabIcon.AnchorPoint = Vector2.new(0, 0.5)
+        tabIcon.BackgroundTransparency = 1
+        
+        if config.Icon then
+            if icons[config.Icon] then
+                safeSetImage(tabIcon, icons[config.Icon])
+            else
+                safeSetImage(tabIcon, config.Icon)
+            end
+        else
+            safeSetImage(tabIcon, icons["lucide-settings"])
+        end
+        
+        tabIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+        tabIcon.Parent = tabInner
+        
+        local tabTitle = Instance.new("TextLabel")
+        tabTitle.Name = "TabTitle"
+        tabTitle.Size = UDim2.new(1, -40, 1, 0)
+        tabTitle.Position = UDim2.new(0, 40, 0, 0)
+        tabTitle.BackgroundTransparency = 1
+        tabTitle.Text = config.Title
+        tabTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        tabTitle.TextSize = 14
+        tabTitle.TextXAlignment = Enum.TextXAlignment.Left
+        -- FIX: Use valid font instead of SourceSansSemiBold
+        tabTitle.Font = Enum.Font.SourceSansBold
+        tabTitle.Parent = tabInner
+        
+        function tab:Section(config)
+            local section = {
+                Title = config.Title,
+                Box = config.Box or false,
+                Opened = config.Opened or true
+            }
+            
+            local sectionFrame = Instance.new("Frame")
+            sectionFrame.Name = config.Title .. "Section"
+            sectionFrame.Size = UDim2.new(0.95, 0, 0, 0)
+            sectionFrame.Position = UDim2.new(0.5, 0, 0, 0)
+            sectionFrame.AnchorPoint = Vector2.new(0.5, 0)
+            sectionFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+            sectionFrame.BackgroundTransparency = config.Box and 1 or 0
+            sectionFrame.Parent = tabContent
+            
+            local sectionUICorner = Instance.new("UICorner")
+            sectionUICorner.CornerRadius = UDim.new(0, 8)
+            sectionUICorner.Parent = sectionFrame
+            
+            local sectionLayout = Instance.new("UIListLayout")
+            sectionLayout.Padding = UDim.new(0, 5)
+            sectionLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            sectionLayout.Parent = sectionFrame
+            
+            local titleLabel = Instance.new("TextLabel")
+            titleLabel.Name = "Title"
+            titleLabel.Size = UDim2.new(1, -20, 0, 30)
+            titleLabel.Position = UDim2.new(0, 10, 0, 0)
+            titleLabel.BackgroundTransparency = 1
+            titleLabel.Text = config.Title
+            titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+            titleLabel.TextSize = config.TextSize or 17
+            titleLabel.TextXAlignment = Enum.TextXAlignment[config.TextXAlignment or "Left"]
+            -- FIX: Use valid font instead of SourceSansSemiBold
+            titleLabel.Font = Enum.Font.SourceSansBold
+            titleLabel.TextTransparency = config.TextTransparency or 0
+            titleLabel.Parent = sectionFrame
+            
+            function section:Button(config)
+                local button = Instance.new("TextButton")
+                button.Name = config.Title .. "Button"
+                button.Size = UDim2.new(1, -20, 0, 35)
+                button.Position = UDim2.new(0, 10, 0, 0)
+                button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                button.Text = ""
+                button.Parent = sectionFrame
+                
+                local buttonTitle = Instance.new("TextLabel")
+                buttonTitle.Name = "ButtonTitle"
+                buttonTitle.Size = UDim2.new(0.7, 0, 1, 0)
+                buttonTitle.Position = UDim2.new(0, 10, 0, 0)
+                buttonTitle.BackgroundTransparency = 1
+                buttonTitle.Text = config.Title
+                buttonTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                buttonTitle.TextSize = 14
+                buttonTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                buttonTitle.Font = Enum.Font.SourceSansBold
+                buttonTitle.Parent = button
+                
+                local buttonIcon = Instance.new("ImageLabel")
+                buttonIcon.Name = "ButtonIcon"
+                buttonIcon.Size = UDim2.new(0, 20, 0, 20)
+                buttonIcon.Position = UDim2.new(1, -30, 0.5, -10)
+                buttonIcon.AnchorPoint = Vector2.new(1, 0.5)
+                buttonIcon.BackgroundTransparency = 1
+                safeSetImage(buttonIcon, "rbxassetid://106823817990227")
+                buttonIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+                buttonIcon.Parent = button
+                
+                local UICorner = Instance.new("UICorner")
+                UICorner.CornerRadius = UDim.new(0, 6)
+                UICorner.Parent = button
+                
+                button.MouseButton1Click:Connect(function()
+                    if not config.Locked then
+                        config.Callback()
+                    end
+                end)
+                
+                return button
+            end
+            
+            function section:Toggle(config)
+                local toggle = Instance.new("TextButton")
+                toggle.Name = config.Title .. "Toggle"
+                toggle.Size = UDim2.new(1, -20, 0, 35)
+                toggle.Position = UDim2.new(0, 10, 0, 0)
+                toggle.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                toggle.Text = ""
+                toggle.Parent = sectionFrame
+                
+                local toggleState = config.Default or false
+                
+                local toggleTitle = Instance.new("TextLabel")
+                toggleTitle.Name = "ToggleTitle"
+                toggleTitle.Size = UDim2.new(0.7, 0, 1, 0)
+                toggleTitle.Position = UDim2.new(0, 10, 0, 0)
+                toggleTitle.BackgroundTransparency = 1
+                toggleTitle.Text = config.Title
+                toggleTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                toggleTitle.TextSize = 14
+                toggleTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                toggleTitle.Font = Enum.Font.SourceSansBold
+                toggleTitle.Parent = toggle
+                
+                local toggleIcon = Instance.new("ImageLabel")
+                toggleIcon.Name = "ToggleIcon"
+                toggleIcon.Size = UDim2.new(0, 20, 0, 20)
+                toggleIcon.Position = UDim2.new(1, -30, 0.5, -10)
+                toggleIcon.AnchorPoint = Vector2.new(1, 0.5)
+                toggleIcon.BackgroundTransparency = 1
+                safeSetImage(toggleIcon, "rbxassetid://106823817990227")
+                toggleIcon.ImageColor3 = toggleState and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 255, 255)
+                toggleIcon.Parent = toggle
+                
+                local UICorner = Instance.new("UICorner")
+                UICorner.CornerRadius = UDim.new(0, 6)
+                UICorner.Parent = toggle
+                
+                toggle.MouseButton1Click:Connect(function()
+                    toggleState = not toggleState
+                    toggleIcon.ImageColor3 = toggleState and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 255, 255)
+                    config.Callback(toggleState)
+                end)
+                
+                return toggle
+            end
+            
+            function section:Slider(config)
+                local slider = Instance.new("Frame")
+                slider.Name = config.Title .. "Slider"
+                slider.Size = UDim2.new(1, -20, 0, 50)
+                slider.Position = UDim2.new(0, 10, 0, 0)
+                slider.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                slider.Parent = sectionFrame
+                
+                local sliderUICorner = Instance.new("UICorner")
+                sliderUICorner.CornerRadius = UDim.new(0, 6)
+                sliderUICorner.Parent = slider
+                
+                local sliderTitle = Instance.new("TextLabel")
+                sliderTitle.Name = "SliderTitle"
+                sliderTitle.Size = UDim2.new(1, -20, 0, 20)
+                sliderTitle.Position = UDim2.new(0, 10, 0, 5)
+                sliderTitle.BackgroundTransparency = 1
+                sliderTitle.Text = config.Title .. ": " .. tostring(config.Default or config.Min or 0)
+                sliderTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                sliderTitle.TextSize = 14
+                sliderTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                sliderTitle.Font = Enum.Font.SourceSansBold
+                sliderTitle.Parent = slider
+                
+                local sliderBar = Instance.new("Frame")
+                sliderBar.Name = "SliderBar"
+                sliderBar.Size = UDim2.new(1, -20, 0, 4)
+                sliderBar.Position = UDim2.new(0, 10, 0, 30)
+                sliderBar.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                sliderBar.Parent = slider
+                
+                local sliderBarUICorner = Instance.new("UICorner")
+                sliderBarUICorner.CornerRadius = UDim.new(1, 0)
+                sliderBarUICorner.Parent = sliderBar
+                
+                local sliderFill = Instance.new("Frame")
+                sliderFill.Name = "SliderFill"
+                sliderFill.Size = UDim2.new(0.5, 0, 1, 0)
+                sliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+                sliderFill.Parent = sliderBar
+                
+                local sliderFillUICorner = Instance.new("UICorner")
+                sliderFillUICorner.CornerRadius = UDim.new(1, 0)
+                sliderFillUICorner.Parent = sliderFill
+                
+                local sliderButton = Instance.new("TextButton")
+                sliderButton.Name = "SliderButton"
+                sliderButton.Size = UDim2.new(0, 16, 0, 16)
+                sliderButton.Position = UDim2.new(0.5, -8, 0.5, -8)
+                sliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                sliderButton.Text = ""
+                sliderButton.Parent = sliderBar
+                
+                local sliderButtonUICorner = Instance.new("UICorner")
+                sliderButtonUICorner.CornerRadius = UDim.new(1, 0)
+                sliderButtonUICorner.Parent = sliderButton
+                
+                local min = config.Min or 0
+                local max = config.Max or 100
+                local default = config.Default or min
+                local current = default
+                
+                local function updateSlider(value)
+                    current = math.clamp(value, min, max)
+                    local percent = (current - min) / (max - min)
+                    sliderFill.Size = UDim2.new(percent, 0, 1, 0)
+                    sliderButton.Position = UDim2.new(percent, -8, 0.5, -8)
+                    sliderTitle.Text = config.Title .. ": " .. tostring(math.floor(current))
+                    config.Callback(current)
+                end
+                
+                updateSlider(default)
+                
+                local dragging = false
+                sliderButton.MouseButton1Down:Connect(function()
+                    dragging = true
+                end)
+                
+                UserInputService.InputEnded:Connect(function(input)
+                    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                        dragging = false
+                    end
+                end)
+                
+                UserInputService.InputChanged:Connect(function(input)
+                    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+                        local relativeX = (input.Position.X - sliderBar.AbsolutePosition.X) / sliderBar.AbsoluteSize.X
+                        local value = min + (relativeX * (max - min))
+                        updateSlider(value)
+                    end
+                end)
+                
+                return slider
+            end
+            
+            function section:Dropdown(config)
+                local dropdown = Instance.new("Frame")
+                dropdown.Name = config.Title .. "Dropdown"
+                dropdown.Size = UDim2.new(1, -20, 0, 35)
+                dropdown.Position = UDim2.new(0, 10, 0, 0)
+                dropdown.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                dropdown.Parent = sectionFrame
+                
+                local dropdownUICorner = Instance.new("UICorner")
+                dropdownUICorner.CornerRadius = UDim.new(0, 6)
+                dropdownUICorner.Parent = dropdown
+                
+                local dropdownButton = Instance.new("TextButton")
+                dropdownButton.Name = "DropdownButton"
+                dropdownButton.Size = UDim2.new(1, 0, 1, 0)
+                dropdownButton.BackgroundTransparency = 1
+                dropdownButton.Text = ""
+                dropdownButton.Parent = dropdown
+                
+                local dropdownTitle = Instance.new("TextLabel")
+                dropdownTitle.Name = "DropdownTitle"
+                dropdownTitle.Size = UDim2.new(0.7, 0, 1, 0)
+                dropdownTitle.Position = UDim2.new(0, 10, 0, 0)
+                dropdownTitle.BackgroundTransparency = 1
+                dropdownTitle.Text = config.Title .. ": " .. tostring(config.Value or config.Values[1])
+                dropdownTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                dropdownTitle.TextSize = 14
+                dropdownTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                dropdownTitle.Font = Enum.Font.SourceSansBold
+                dropdownTitle.Parent = dropdown
+                
+                local dropdownIcon = Instance.new("ImageLabel")
+                dropdownIcon.Name = "DropdownIcon"
+                dropdownIcon.Size = UDim2.new(0, 20, 0, 20)
+                dropdownIcon.Position = UDim2.new(1, -30, 0.5, -10)
+                dropdownIcon.AnchorPoint = Vector2.new(1, 0.5)
+                dropdownIcon.BackgroundTransparency = 1
+                safeSetImage(dropdownIcon, icons["lucide-chevron-down"])
+                dropdownIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+                dropdownIcon.Parent = dropdown
+                
+                local dropdownOpen = false
+                local dropdownFrame
+                
+                local function toggleDropdown()
+                    dropdownOpen = not dropdownOpen
+                    if dropdownOpen then
+                        dropdownFrame = Instance.new("Frame")
+                        dropdownFrame.Name = "DropdownFrame"
+                        dropdownFrame.Size = UDim2.new(1, 0, 0, #config.Values * 30)
+                        dropdownFrame.Position = UDim2.new(0, 0, 1, 5)
+                        dropdownFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+                        dropdownFrame.Parent = dropdown
+                        
+                        local dropdownFrameUICorner = Instance.new("UICorner")
+                        dropdownFrameUICorner.CornerRadius = UDim.new(0, 6)
+                        dropdownFrameUICorner.Parent = dropdownFrame
+                        
+                        for i, option in ipairs(config.Values) do
+                            local optionButton = Instance.new("TextButton")
+                            optionButton.Name = "OptionButton"
+                            optionButton.Size = UDim2.new(1, 0, 0, 30)
+                            optionButton.Position = UDim2.new(0, 0, 0, (i-1)*30)
+                            optionButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                            optionButton.Text = option
+                            optionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+                            optionButton.TextSize = 12
+                            optionButton.Parent = dropdownFrame
+                            
+                            optionButton.MouseButton1Click:Connect(function()
+                                dropdownTitle.Text = config.Title .. ": " .. option
+                                config.Callback(option)
+                                dropdownFrame:Destroy()
+                                dropdownOpen = false
+                            end)
+                        end
+                    else
+                        if dropdownFrame then
+                            dropdownFrame:Destroy()
+                        end
+                    end
+                end
+                
+                dropdownButton.MouseButton1Click:Connect(toggleDropdown)
+                
+                return dropdown
+            end
+            
+            function section:Keybind(config)
+                local keybind = Instance.new("Frame")
+                keybind.Name = config.Title .. "Keybind"
+                keybind.Size = UDim2.new(1, -20, 0, 35)
+                keybind.Position = UDim2.new(0, 10, 0, 0)
+                keybind.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                keybind.Parent = sectionFrame
+                
+                local keybindUICorner = Instance.new("UICorner")
+                keybindUICorner.CornerRadius = UDim.new(0, 6)
+                keybindUICorner.Parent = keybind
+                
+                local keybindTitle = Instance.new("TextLabel")
+                keybindTitle.Name = "KeybindTitle"
+                keybindTitle.Size = UDim2.new(0.7, 0, 1, 0)
+                keybindTitle.Position = UDim2.new(0, 10, 0, 0)
+                keybindTitle.BackgroundTransparency = 1
+                keybindTitle.Text = config.Title .. ": " .. tostring(config.Value or "None")
+                keybindTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                keybindTitle.TextSize = 14
+                keybindTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                keybindTitle.Font = Enum.Font.SourceSansBold
+                keybindTitle.Parent = keybind
+                
+                local keybindButton = Instance.new("TextButton")
+                keybindButton.Name = "KeybindButton"
+                keybindButton.Size = UDim2.new(0.2, 0, 0.6, 0)
+                keybindButton.Position = UDim2.new(0.75, 0, 0.2, 0)
+                keybindButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                keybindButton.Text = config.Value or "None"
+                keybindButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+                keybindButton.TextSize = 12
+                keybindButton.Parent = keybind
+                
+                local keybindButtonUICorner = Instance.new("UICorner")
+                keybindButtonUICorner.CornerRadius = UDim.new(0, 4)
+                keybindButtonUICorner.Parent = keybindButton
+                
+                local listening = false
+                
+                keybindButton.MouseButton1Click:Connect(function()
+                    listening = true
+                    keybindButton.Text = "..."
+                    keybindButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+                end)
+                
+                UserInputService.InputBegan:Connect(function(input)
+                    if listening then
+                        if input.UserInputType == Enum.UserInputType.Keyboard then
+                            local key = input.KeyCode.Name
+                            keybindButton.Text = key
+                            keybindTitle.Text = config.Title .. ": " .. key
+                            keybindButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                            config.Callback(key)
+                            listening = false
+                        end
+                    end
+                end)
+                
+                return keybind
+            end
+            
+            function section:Colorpicker(config)
+                local colorpicker = Instance.new("Frame")
+                colorpicker.Name = config.Title .. "Colorpicker"
+                colorpicker.Size = UDim2.new(1, -20, 0, 35)
+                colorpicker.Position = UDim2.new(0, 10, 0, 0)
+                colorpicker.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                colorpicker.Parent = sectionFrame
+                
+                local colorpickerUICorner = Instance.new("UICorner")
+                colorpickerUICorner.CornerRadius = UDim.new(0, 6)
+                colorpickerUICorner.Parent = colorpicker
+                
+                local colorpickerTitle = Instance.new("TextLabel")
+                colorpickerTitle.Name = "ColorpickerTitle"
+                colorpickerTitle.Size = UDim2.new(0.7, 0, 1, 0)
+                colorpickerTitle.Position = UDim2.new(0, 10, 0, 0)
+                colorpickerTitle.BackgroundTransparency = 1
+                colorpickerTitle.Text = config.Title
+                colorpickerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                colorpickerTitle.TextSize = 14
+                colorpickerTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                colorpickerTitle.Font = Enum.Font.SourceSansBold
+                colorpickerTitle.Parent = colorpicker
+                
+                local colorDisplay = Instance.new("Frame")
+                colorDisplay.Name = "ColorDisplay"
+                colorDisplay.Size = UDim2.new(0, 25, 0, 25)
+                colorDisplay.Position = UDim2.new(0.85, 0, 0.5, -12.5)
+                colorDisplay.BackgroundColor3 = config.Default or Color3.fromRGB(255, 255, 255)
+                colorDisplay.Parent = colorpicker
+                
+                local colorDisplayUICorner = Instance.new("UICorner")
+                colorDisplayUICorner.CornerRadius = UDim.new(0, 4)
+                colorDisplayUICorner.Parent = colorDisplay
+                
+                local colorDisplayStroke = Instance.new("UIStroke")
+                colorDisplayStroke.Color = Color3.fromRGB(255, 255, 255)
+                colorDisplayStroke.Thickness = 2
+                colorDisplayStroke.Parent = colorDisplay
+                
+                colorDisplay.MouseButton1Click:Connect(function()
+                    config.Callback(colorDisplay.BackgroundColor3)
+                end)
+                
+                return colorpicker
+            end
+            
+            function section:Input(config)
+                local input = Instance.new("Frame")
+                input.Name = config.Title .. "Input"
+                input.Size = UDim2.new(1, -20, 0, 35)
+                input.Position = UDim2.new(0, 10, 0, 0)
+                input.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                input.Parent = sectionFrame
+                
+                local inputUICorner = Instance.new("UICorner")
+                inputUICorner.CornerRadius = UDim.new(0, 6)
+                inputUICorner.Parent = input
+                
+                local inputTitle = Instance.new("TextLabel")
+                inputTitle.Name = "InputTitle"
+                inputTitle.Size = UDim2.new(0.3, 0, 1, 0)
+                inputTitle.Position = UDim2.new(0, 10, 0, 0)
+                inputTitle.BackgroundTransparency = 1
+                inputTitle.Text = config.Title
+                inputTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                inputTitle.TextSize = 14
+                inputTitle.TextXAlignment = Enum.TextXAlignment.Left
+                -- FIX: Use valid font instead of SourceSansSemiBold
+                inputTitle.Font = Enum.Font.SourceSansBold
+                inputTitle.Parent = input
+                
+                local textBox = Instance.new("TextBox")
+                textBox.Name = "TextBox"
+                textBox.Size = UDim2.new(0.6, 0, 0.6, 0)
+                textBox.Position = UDim2.new(0.35, 0, 0.2, 0)
+                textBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                textBox.Text = config.Value or ""
+                textBox.PlaceholderText = config.Placeholder or "Enter text..."
+                textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+                textBox.TextSize = 12
+                textBox.Parent = input
+                
+                local textBoxUICorner = Instance.new("UICorner")
+                textBoxUICorner.CornerRadius = UDim.new(0, 4)
+                textBoxUICorner.Parent = textBox
+                
+                textBox.FocusLost:Connect(function()
+                    config.Callback(textBox.Text)
+                end)
+                
+                return input
+            end
+            
+            function section:Paragraph(config)
+                local paragraph = Instance.new("Frame")
+                paragraph.Name = config.Title .. "Paragraph"
+                paragraph.Size = UDim2.new(1, -20, 0, 60)
+                paragraph.Position = UDim2.new(0, 10, 0, 0)
+                paragraph.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                paragraph.Parent = sectionFrame
+                
+                local paragraphUICorner = Instance.new("UICorner")
+                paragraphUICorner.CornerRadius = UDim.new(0, 6)
+                paragraphUICorner.Parent = paragraph
+                
+                local paragraphTitle = Instance.new("TextLabel")
+                paragraphTitle.Name = "ParagraphTitle"
+                paragraphTitle.Size = UDim2.new(1, -20, 0, 20)
+                paragraphTitle.Position = UDim2.new(0, 10, 0, 5)
+                paragraphTitle.BackgroundTransparency = 1
+                paragraphTitle.Text = config.Title
+                paragraphTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                paragraphTitle.TextSize = 14
+                paragraphTitle.TextXAlignment = Enum.TextXAlignment.Left
+                paragraphTitle.Font = Enum.Font.SourceSansBold
+                paragraphTitle.Parent = paragraph
+                
+                local paragraphDesc = Instance.new("TextLabel")
+                paragraphDesc.Name = "ParagraphDesc"
+                paragraphDesc.Size = UDim2.new(1, -20, 0, 30)
+                paragraphDesc.Position = UDim2.new(0, 10, 0, 25)
+                paragraphDesc.BackgroundTransparency = 1
+                paragraphDesc.Text = config.Desc or ""
+                paragraphDesc.TextColor3 = Color3.fromRGB(200, 200, 200)
+                paragraphDesc.TextSize = 12
+                paragraphDesc.TextXAlignment = Enum.TextXAlignment.Left
+                paragraphDesc.TextWrapped = true
+                paragraphDesc.Parent = paragraph
+                
+                return paragraph
+            end
+            
+            function section:Code(config)
+                local code = Instance.new("Frame")
+                code.Name = config.Title .. "Code"
+                code.Size = UDim2.new(1, -20, 0, 80)
+                code.Position = UDim2.new(0, 10, 0, 0)
+                code.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+                code.Parent = sectionFrame
+                
+                local codeUICorner = Instance.new("UICorner")
+                codeUICorner.CornerRadius = UDim.new(0, 6)
+                codeUICorner.Parent = code
+                
+                local codeTitle = Instance.new("TextLabel")
+                codeTitle.Name = "CodeTitle"
+                codeTitle.Size = UDim2.new(1, -20, 0, 20)
+                codeTitle.Position = UDim2.new(0, 10, 0, 5)
+                codeTitle.BackgroundTransparency = 1
+                codeTitle.Text = config.Title
+                codeTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                codeTitle.TextSize = 14
+                codeTitle.TextXAlignment = Enum.TextXAlignment.Left
+                codeTitle.Font = Enum.Font.SourceSansBold
+                codeTitle.Parent = code
+                
+                local codeText = Instance.new("TextLabel")
+                codeText.Name = "CodeText"
+                codeText.Size = UDim2.new(1, -20, 0, 50)
+                codeText.Position = UDim2.new(0, 10, 0, 25)
+                codeText.BackgroundTransparency = 1
+                codeText.Text = config.Code or "print('Hello World!')"
+                codeText.TextColor3 = Color3.fromRGB(0, 255, 0)
+                codeText.TextSize = 11
+                codeText.TextXAlignment = Enum.TextXAlignment.Left
+                codeText.TextYAlignment = Enum.TextYAlignment.Top
+                codeText.TextWrapped = true
+                codeText.Font = Enum.Font.Code
+                codeText.Parent = code
+                
+                return code
+            end
+            
+            table.insert(self.Sections, section)
+            return section
+        end
+        
+        tabButton.MouseButton1Click:Connect(function()
+            if not tab.Locked then
+                for _, otherTab in pairs(window.Tabs) do
+                    otherTab.Content.Visible = false
+                end
+                tabContent.Visible = true
+                window.CurrentTab = tab
+            end
+        end)
+        
+        tab.Content = tabContent
+        table.insert(window.Tabs, tab)
+        
+        if #window.Tabs == 1 then
+            tabButton:MouseButton1Click()
+        end
+        
+        return tab
+    end
+    
+    function window:Dialog(config)
+        local dialog = Instance.new("Frame")
+        dialog.Name = "Dialog"
+        dialog.Size = UDim2.new(0, 300, 0, 150)
+        dialog.Position = UDim2.new(0.5, 0, 0.5, 0)
+        dialog.AnchorPoint = Vector2.new(0.5, 0.5)
+        dialog.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        dialog.ZIndex = 100
+        dialog.Parent = ScreenGui
+        
+        local dialogUICorner = Instance.new("UICorner")
+        dialogUICorner.CornerRadius = UDim.new(0, 12)
+        dialogUICorner.Parent = dialog
+        
+        local dialogShadow = Instance.new("ImageLabel")
+        dialogShadow.Name = "DialogShadow"
+        dialogShadow.Size = UDim2.new(1, 10, 1, 10)
+        dialogShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+        dialogShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+        dialogShadow.BackgroundTransparency = 1
+        safeSetImage(dialogShadow, "rbxassetid://5554236805")
+        dialogShadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+        dialogShadow.ZIndex = 99
+        dialogShadow.Parent = dialog
+        
+        local title = Instance.new("TextLabel")
+        title.Name = "Title"
+        title.Size = UDim2.new(1, -20, 0, 30)
+        title.Position = UDim2.new(0, 10, 0, 10)
+        title.BackgroundTransparency = 1
+        title.Text = config.Title
+        title.TextColor3 = Color3.fromRGB(255, 255, 255)
+        title.TextSize = 16
+        title.Font = Enum.Font.SourceSansBold
+        title.ZIndex = 101
+        title.Parent = dialog
+        
+        local content = Instance.new("TextLabel")
+        content.Name = "Content"
+        content.Size = UDim2.new(1, -20, 0, 60)
+        content.Position = UDim2.new(0, 10, 0, 40)
+        content.BackgroundTransparency = 1
+        content.Text = config.Content
+        content.TextColor3 = Color3.fromRGB(200, 200, 200)
+        content.TextSize = 14
+        content.TextWrapped = true
+        content.ZIndex = 101
+        content.Parent = dialog
+        
+        local buttonContainer = Instance.new("Frame")
+        buttonContainer.Name = "ButtonContainer"
+        buttonContainer.Size = UDim2.new(1, -20, 0, 30)
+        buttonContainer.Position = UDim2.new(0, 10, 1, -40)
+        buttonContainer.BackgroundTransparency = 1
+        buttonContainer.ZIndex = 101
+        buttonContainer.Parent = dialog
+        
+        for i, buttonConfig in ipairs(config.Buttons) do
+            local button = Instance.new("TextButton")
+            button.Name = buttonConfig.Title .. "Button"
+            button.Size = UDim2.new(0.4, 0, 1, 0)
+            button.Position = UDim2.new((i-1) * 0.5, 0, 0, 0)
+            button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            button.Text = buttonConfig.Title
+            button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            button.TextSize = 14
+            button.ZIndex = 102
+            button.Parent = buttonContainer
+            
+            local buttonUICorner = Instance.new("UICorner")
+            buttonUICorner.CornerRadius = UDim.new(0, 6)
+            buttonUICorner.Parent = button
+            
+            button.MouseButton1Click:Connect(function()
+                buttonConfig.Callback()
+                dialog:Destroy()
+            end)
+        end
+        
+        return dialog
+    end
+    
+    function WindUI:Notify(config)
+        local notify = Instance.new("Frame")
+        notify.Name = "Notify"
+        notify.Size = UDim2.new(0, 250, 0, 80)
+        notify.Position = UDim2.new(1, -270, 1, -90)
+        notify.AnchorPoint = Vector2.new(1, 1)
+        notify.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        notify.ZIndex = 100
+        notify.Parent = ScreenGui
+        
+        local notifyUICorner = Instance.new("UICorner")
+        notifyUICorner.CornerRadius = UDim.new(0, 8)
+        notifyUICorner.Parent = notify
+        
+        local notifyShadow = Instance.new("ImageLabel")
+        notifyShadow.Name = "NotifyShadow"
+        notifyShadow.Size = UDim2.new(1, 10, 1, 10)
+        notifyShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+        notifyShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+        notifyShadow.BackgroundTransparency = 1
+        safeSetImage(notifyShadow, "rbxassetid://5554236805")
+        notifyShadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+        notifyShadow.ZIndex = 99
+        notifyShadow.Parent = notify
+        
+        local title = Instance.new("TextLabel")
+        title.Name = "Title"
+        title.Size = UDim2.new(1, -50, 0, 25)
+        title.Position = UDim2.new(0, 40, 0, 10)
+        title.BackgroundTransparency = 1
+        title.Text = config.Title
+        title.TextColor3 = Color3.fromRGB(255, 255, 255)
+        title.TextSize = 14
+        title.TextXAlignment = Enum.TextXAlignment.Left
+        title.Font = Enum.Font.SourceSansBold
+        title.ZIndex = 101
+        title.Parent = notify
+        
+        local content = Instance.new("TextLabel")
+        content.Name = "Content"
+        content.Size = UDim2.new(1, -50, 0, 40)
+        content.Position = UDim2.new(0, 40, 0, 35)
+        content.BackgroundTransparency = 1
+        content.Text = config.Content
+        content.TextColor3 = Color3.fromRGB(200, 200, 200)
+        content.TextSize = 12
+        content.TextXAlignment = Enum.TextXAlignment.Left
+        content.TextWrapped = true
+        content.ZIndex = 101
+        content.Parent = notify
+        
+        if config.Icon then
+            local icon = Instance.new("ImageLabel")
+            icon.Name = "Icon"
+            icon.Size = UDim2.new(0, 20, 0, 20)
+            icon.Position = UDim2.new(0, 10, 0, 10)
+            icon.BackgroundTransparency = 1
+            safeSetImage(icon, icons[config.Icon] or config.Icon)
+            icon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+            icon.ZIndex = 101
+            icon.Parent = notify
+        end
+        
+        task.delay(config.Duration or 3, function()
+            notify:Destroy()
+        end)
+    end
+    
+    function WindUI:Popup(config)
+        local popup = Instance.new("Frame")
+        popup.Name = "Popup"
+        popup.Size = UDim2.new(0, 300, 0, 200)
+        popup.Position = UDim2.new(0.5, 0, 0.5, 0)
+        popup.AnchorPoint = Vector2.new(0.5, 0.5)
+        popup.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        popup.ZIndex = 100
+        popup.Parent = ScreenGui
+        
+        local popupUICorner = Instance.new("UICorner")
+        popupUICorner.CornerRadius = UDim.new(0, 12)
+        popupUICorner.Parent = popup
+        
+        local popupShadow = Instance.new("ImageLabel")
+        popupShadow.Name = "PopupShadow"
+        popupShadow.Size = UDim2.new(1, 10, 1, 10)
+        popupShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+        popupShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+        popupShadow.BackgroundTransparency = 1
+        safeSetImage(popupShadow, "rbxassetid://5554236805")
+        popupShadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+        popupShadow.ZIndex = 99
+        popupShadow.Parent = popup
+        
+        local title = Instance.new("TextLabel")
+        title.Name = "Title"
+        title.Size = UDim2.new(1, -50, 0, 30)
+        title.Position = UDim2.new(0, 40, 0, 10)
+        title.BackgroundTransparency = 1
+        title.Text = config.Title
+        title.TextColor3 = Color3.fromRGB(255, 255, 255)
+        title.TextSize = 16
+        title.TextXAlignment = Enum.TextXAlignment.Left
+        title.Font = Enum.Font.SourceSansBold
+        title.ZIndex = 101
+        title.Parent = popup
+        
+        local content = Instance.new("TextLabel")
+        content.Name = "Content"
+        content.Size = UDim2.new(1, -20, 0, 100)
+        content.Position = UDim2.new(0, 10, 0, 50)
+        content.BackgroundTransparency = 1
+        content.Text = config.Content
+        content.TextColor3 = Color3.fromRGB(200, 200, 200)
+        content.TextSize = 14
+        content.TextWrapped = true
+        content.ZIndex = 101
+        content.Parent = popup
+        
+        if config.Icon then
+            local icon = Instance.new("ImageLabel")
+            icon.Name = "Icon"
+            icon.Size = UDim2.new(0, 25, 0, 25)
+            icon.Position = UDim2.new(0, 10, 0, 12.5)
+            icon.BackgroundTransparency = 1
+            safeSetImage(icon, icons[config.Icon] or config.Icon)
+            icon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+            icon.ZIndex = 101
+            icon.Parent = popup
+        end
+        
+        local buttonContainer = Instance.new("Frame")
+        buttonContainer.Name = "ButtonContainer"
+        buttonContainer.Size = UDim2.new(1, -20, 0, 30)
+        buttonContainer.Position = UDim2.new(0, 10, 1, -40)
+        buttonContainer.BackgroundTransparency = 1
+        buttonContainer.ZIndex = 101
+        buttonContainer.Parent = popup
+        
+        for i, buttonConfig in ipairs(config.Buttons) do
+            local button = Instance.new("TextButton")
+            button.Name = buttonConfig.Title .. "Button"
+            button.Size = UDim2.new(0.45, 0, 1, 0)
+            button.Position = UDim2.new((i-1) * 0.5, 0, 0, 0)
+            button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            button.Text = buttonConfig.Title
+            button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            button.TextSize = 14
+            button.ZIndex = 102
+            button.Parent = buttonContainer
+            
+            local buttonUICorner = Instance.new("UICorner")
+            buttonUICorner.CornerRadius = UDim.new(0, 6)
+            buttonUICorner.Parent = button
+            
+            button.MouseButton1Click:Connect(function()
+                buttonConfig.Callback()
+                popup:Destroy()
+            end)
+        end
+    end
+    
+    function WindUI:AddTheme(config)
+        -- Theme implementation would go here
+        -- This would change colors throughout the UI
+    end
+    
+    return window
+end
+
+local isDragging = false
+local dragStart = nil
+local startPos = nil
+local time = 0
+
+local function updateInput(input)
+    if not isDragging then return end
+    local delta = input.Position - dragStart
+    local newPosition = UDim2.new(
+        startPos.X.Scale, 
+        startPos.X.Offset + delta.X, 
+        startPos.Y.Scale, 
+        startPos.Y.Offset + delta.Y
+    )
+    MainFrame.Position = newPosition
+end
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        isDragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                isDragging = false
+            end
+        end)
+    end
+end)
+
+Header.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        updateInput(input)
+    end
+end)
+
+RunService.RenderStepped:Connect(function(deltaTime)
+    time = time + deltaTime
+    local redValue = math.sin(time * 3) * 0.5 + 0.5
+    local blackValue = math.sin(time * 3 + math.pi) * 0.5 + 0.5
+    local mixedColor = Color3.new(redValue, 0, 0):Lerp(Color3.new(0, 0, 0), blackValue)
+    AnimatedStroke.Color = mixedColor
+end)
+
+local uiOpen = false
+OpenButton.MouseButton1Click:Connect(function()
+    uiOpen = not uiOpen
+    MainFrame.Visible = uiOpen
+end)
+
+return WindUI
